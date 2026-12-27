@@ -37,6 +37,7 @@
 #include <os.h>
 
 #include <float.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,6 +53,12 @@ crf1d_context_t* crf1dc_new(int flag, int L, int T)
 {
     int ret = 0;
     crf1d_context_t* ctx = NULL;
+
+    /* L * L is computed in int for the transition matrices; reject a label
+       count whose square cannot be represented instead of wrapping it. */
+    if (L < 0 || (L > 0 && L > INT_MAX / L)) {
+        return NULL;
+    }
 
     ctx = (crf1d_context_t*)calloc(1, sizeof(crf1d_context_t));
     if (ctx != NULL) {
